@@ -275,7 +275,7 @@
     {
       "ruleId": "S-01",
       "file": "react/src/cells/TagsCell/TagsCell.tsx",
-      "line": 139,
+      "line": 167,
       "column": 7
     },
     {

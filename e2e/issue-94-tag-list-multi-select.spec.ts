@@ -42,13 +42,15 @@ test.describe('Tag-list multi-select cell (#94)', () => {
     const cell = labelsCell(page, '2');
     await cell.dblclick();
 
-    // Picker opens with a listbox of checkbox options.
-    const listbox = cell.locator('[role="listbox"]');
+    // Picker opens with a listbox of checkbox options. The picker is
+    // portaled to `document.body` (issue #145) so the listbox and its
+    // checkbox options are queried page-scoped, not cell-scoped.
+    const listbox = page.locator('[role="listbox"]');
     await expect(listbox).toBeVisible();
 
     // Tick three options.
     for (const value of ['frontend', 'backend', 'design']) {
-      await cell.locator(`[data-testid="tag-option-${value}"] input[type="checkbox"]`).click();
+      await page.locator(`[data-testid="tag-option-${value}"] input[type="checkbox"]`).click();
     }
 
     // Click outside the cell to commit. We use the document body via a
@@ -56,8 +58,8 @@ test.describe('Tag-list multi-select cell (#94)', () => {
     await page.mouse.click(2, 2);
 
     // After commit, the cell renders exactly three chips with the option
-    // labels (not raw values). Editor must be gone.
-    await expect(cell.locator('[role="listbox"]')).toHaveCount(0);
+    // labels (not raw values). Editor (portaled listbox) must be gone.
+    await expect(page.locator('[role="listbox"]')).toHaveCount(0);
     await expect(cell.locator('[data-testid^="tag-chip-"]')).toHaveCount(3);
     await expect(cell.locator('[data-testid="tag-chip-frontend"]')).toBeVisible();
     await expect(cell.locator('[data-testid="tag-chip-backend"]')).toBeVisible();
@@ -70,7 +72,8 @@ test.describe('Tag-list multi-select cell (#94)', () => {
     const cell = labelsCell(page, '1');
     await cell.dblclick();
     for (const value of ['backend', 'design']) {
-      await cell.locator(`[data-testid="tag-option-${value}"] input[type="checkbox"]`).click();
+      // Options live in the portaled picker — query page-scoped.
+      await page.locator(`[data-testid="tag-option-${value}"] input[type="checkbox"]`).click();
     }
     await page.mouse.click(2, 2);
 
@@ -83,7 +86,7 @@ test.describe('Tag-list multi-select cell (#94)', () => {
     // Chip is gone, picker did NOT open.
     await expect(cell.locator('[data-testid="tag-chip-frontend"]')).toHaveCount(0);
     await expect(cell.locator('[data-testid^="tag-chip-"]')).toHaveCount(2);
-    await expect(cell.locator('[role="listbox"]')).toHaveCount(0);
+    await expect(page.locator('[role="listbox"]')).toHaveCount(0);
   });
 
   test('re-opening the picker shows currently-selected options as checked (#94)', async ({ page }) => {
@@ -92,25 +95,25 @@ test.describe('Tag-list multi-select cell (#94)', () => {
     const cell = labelsCell(page, '2');
     await cell.dblclick();
     for (const value of ['backend', 'qa']) {
-      await cell.locator(`[data-testid="tag-option-${value}"] input[type="checkbox"]`).click();
+      await page.locator(`[data-testid="tag-option-${value}"] input[type="checkbox"]`).click();
     }
     await page.mouse.click(2, 2);
-    await expect(cell.locator('[role="listbox"]')).toHaveCount(0);
+    await expect(page.locator('[role="listbox"]')).toHaveCount(0);
 
-    // Re-open the picker.
+    // Re-open the picker. Portaled to body — page-scoped query.
     await cell.dblclick();
-    await expect(cell.locator('[role="listbox"]')).toBeVisible();
+    await expect(page.locator('[role="listbox"]')).toBeVisible();
 
     // The previously-selected options must be checked; an unselected one
     // (`design`) must remain unchecked.
     await expect(
-      cell.locator('[data-testid="tag-option-backend"] input[type="checkbox"]'),
+      page.locator('[data-testid="tag-option-backend"] input[type="checkbox"]'),
     ).toBeChecked();
     await expect(
-      cell.locator('[data-testid="tag-option-qa"] input[type="checkbox"]'),
+      page.locator('[data-testid="tag-option-qa"] input[type="checkbox"]'),
     ).toBeChecked();
     await expect(
-      cell.locator('[data-testid="tag-option-design"] input[type="checkbox"]'),
+      page.locator('[data-testid="tag-option-design"] input[type="checkbox"]'),
     ).not.toBeChecked();
   });
 });

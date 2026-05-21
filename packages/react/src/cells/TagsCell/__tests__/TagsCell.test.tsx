@@ -269,19 +269,25 @@ describe('TagsCell (multi-select mode, issue #94)', () => {
   });
 
   it('does not render the free-text input by default in multi-select mode', () => {
-    const { container } = render(
+    render(
       <TagsCell value={[]} row={{}} column={multiSelectColumn} rowIndex={0} isEditing={true} onCommit={noop} onCancel={noop} />
     );
-    // Picker has checkboxes only; no `type="text"` input.
-    expect(container.querySelector('input[type="text"]')).toBeNull();
+    // Picker has checkboxes only; no `type="text"` input. The picker is
+    // portaled to `document.body` (issue #145), so we query the picker
+    // listbox via `screen` rather than the render container.
+    const listbox = screen.getByRole('listbox');
+    expect(listbox.querySelector('input[type="text"]')).toBeNull();
   });
 
   it('renders an optional free-text input when column.allowFreeText is true', () => {
     const col: ColumnDef = { ...multiSelectColumn, allowFreeText: true };
-    const { container } = render(
+    render(
       <TagsCell value={[]} row={{}} column={col} rowIndex={0} isEditing={true} onCommit={noop} onCancel={noop} />
     );
-    expect(container.querySelector('input[type="text"]')).toBeTruthy();
+    // Picker is portaled to `document.body`, so the free-text input is
+    // not under the render container — query via the listbox.
+    const listbox = screen.getByRole('listbox');
+    expect(listbox.querySelector('input[type="text"]')).toBeTruthy();
   });
 
   it('uncheck removes the value from the draft selection', () => {

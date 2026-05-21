@@ -58,13 +58,18 @@ export const tagInput: CSSProperties = {
 
 /**
  * Floating picker panel rendered when a multi-select TagsCell is in edit mode.
- * Mirrors the {@link ChipSelectCell} dropdown so the two cells share a visual
- * vocabulary — same offset, shadow, and option metrics.
+ *
+ * Portaled to `document.body` and `position: fixed` so it escapes the grid's
+ * cell-level `overflow: hidden` stacking context — without this, the picker is
+ * clipped at the cell's bottom edge and options past the fold get hidden
+ * behind the row below (issue #145). Mirrors the RichTextCell floating
+ * toolbar, ValidationTooltip, and ContextMenu portal pattern used elsewhere
+ * in this package. Concrete `top`/`left`/`minWidth` are computed from the
+ * editing cell's `getBoundingClientRect()` at runtime and merged into this
+ * base style at the call site.
  */
 export const dropdown: CSSProperties = {
-  position: 'absolute',
-  top: '100%',
-  left: 0,
+  position: 'fixed',
   zIndex: 1000,
   background: '#fff',
   border: '1px solid #e5e7eb',
