@@ -383,7 +383,7 @@ export function FilterConditionDialog({
       // count; a half-filled range is silently discarded in `handleOk`.
       return cond.value !== '' && cond.value2 !== '';
     }
-    return true;
+    return cond.value !== '';
   }
 
   /**

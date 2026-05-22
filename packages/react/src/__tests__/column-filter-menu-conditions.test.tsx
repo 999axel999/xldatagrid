@@ -298,6 +298,15 @@ describe('FilterConditionDialog — clear filter', () => {
     fireEvent.click(okBtn());
     expect(onApply).toHaveBeenCalledWith(null);
   });
+
+  it('calls onApply(null) when a value-based operator has an empty value', () => {
+    const { onApply } = renderDialog();
+
+    fireEvent.change(op1(), { target: { value: 'contains' } });
+    fireEvent.click(okBtn());
+
+    expect(onApply).toHaveBeenCalledWith(null);
+  });
 });
 
 // ---------------------------------------------------------------------------
